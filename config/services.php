@@ -38,6 +38,7 @@ return [
     'juntos_se_faz' => [
         'base_url' => env('JUNTOS_SE_FAZ_BASE_URL'),
         'token' => env('JUNTOS_SE_FAZ_TOKEN'),
+        'simulation_status' => env('JUNTOS_SE_FAZ_SIMULATED_STATUS'),
     ],
 
 ];

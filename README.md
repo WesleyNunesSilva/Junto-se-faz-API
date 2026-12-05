@@ -1,59 +1,241 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Junto Se Faz - API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST para criação e consulta de pagamentos, desenvolvida em Laravel 12, utilizando Laravel Sail (Docker + MySQL) e integrada ao gateway de pagamentos Juntos Se Faz Sandbox.
 
-## About Laravel
+## Tecnologias utilizadas
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.5
+- Laravel 12
+- Laravel Sail
+- Docker e Docker Compose
+- MySQL 8.4
+- Pest 3
+- Swagger / OpenAPI
+- Juntos Se Faz Sandbox
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Funcionalidades
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Cadastro de clientes.
+- Criação de pagamentos via Pix.
+- Integração com gateway externo.
+- Consulta de pagamentos.
+- Listagem paginada de pagamentos.
+- Filtros por status e cliente.
+- Armazenamento local das transações.
+- Documentação interativa com Swagger.
+- Testes automatizados com Pest.
 
-## Learning Laravel
+## 1. Passos para executar a aplicação localmente
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Pré-requisitos
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Git
+- Docker e Docker Compose
+- PHP 8.2 ou superior
+- Composer
 
-## Laravel Sponsors
+Para utilizar a integração com o gateway, também é necessário possuir um token válido do Juntos Se Faz Sandbox.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Instalação local
 
-### Premium Partners
+**1. Clone o repositório**
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+git clone git@github.com:WesleyNunesSilva/Junto-se-faz-API.git
+cd Junto-se-faz-API
+```
 
-## Contributing
+**2. Instale as dependências do Composer**
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+```
 
-## Code of Conduct
+**3. Copie o arquivo `.env.example` para `.env`**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+cp .env.example .env
+```
 
-## Security Vulnerabilities
+**4. Configure as variáveis de ambiente**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+No arquivo `.env`, configure as credenciais do banco de dados e do gateway:
 
-## License
+```env
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+PAYMENT_GATEWAY=juntos_se_faz
+JUNTOS_SE_FAZ_BASE_URL=https://www.juntosefaz.com.br/gateway/api/v1
+JUNTOS_SE_FAZ_TOKEN=SEU_TOKEN_AQUI
+JUNTOS_SE_FAZ_SIMULATED_STATUS=
+```
+
+**Importante:** substitua `SEU_TOKEN_AQUI` por um token válido do Sandbox Juntos Se Faz. Não compartilhe suas credenciais.
+
+**5. Suba os contêineres utilizando Laravel Sail**
+
+```bash
+./vendor/bin/sail up -d
+```
+
+**6. Gere a chave da aplicação**
+
+```bash
+./vendor/bin/sail artisan key:generate
+```
+
+**7. Execute as migrations**
+
+```bash
+./vendor/bin/sail artisan migrate
+```
+
+A aplicação estará disponível em `http://localhost`.
+
+## 2. Endpoints disponíveis
+
+Todas as rotas utilizam o prefixo `/api`.
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | `/api/customers` | Cadastrar cliente |
+| POST | `/api/payments` | Criar pagamento |
+| GET | `/api/payments` | Listar pagamentos |
+| GET | `/api/payments/{payment}` | Consultar pagamento |
+
+### Cadastro de cliente
+
+**POST** `/api/customers`
+
+Exemplo de requisição:
+
+```json
+{
+    "name": "Cliente Teste",
+    "email": "cliente@teste.com",
+    "document": "12345678900"
+}
+```
+
+### Criação de pagamento
+
+**POST** `/api/payments`
+
+Exemplo de requisição:
+
+```json
+{
+    "customer_id": 1,
+    "amount": 150.00,
+    "payment_method": "pix"
+}
+```
+
+### Listagem de pagamentos
+
+**GET** `/api/payments`
+
+Filtros opcionais:
+
+- `status`: filtra pelo status do pagamento.
+- `customer_id`: filtra pelo ID do cliente.
+
+Exemplo:
+
+```http
+GET /api/payments?status=pending&customer_id=1
+```
+
+A listagem utiliza paginação de 15 registros por página.
+
+### Consulta de pagamento
+
+**GET** `/api/payments/{payment}`
+
+Exemplo:
+
+```http
+GET /api/payments/1
+```
+
+A consulta utiliza o ID interno do pagamento armazenado no banco de dados local.
+
+## 3. Integração com Juntos Se Faz
+
+A aplicação utiliza o gateway Juntos Se Faz Sandbox para realizar solicitações de criação de pagamentos.
+
+A comunicação é realizada por requisições HTTP autenticadas utilizando Bearer Token.
+
+Após a criação do pagamento, a resposta do gateway é armazenada e utilizada para atualizar as informações da transação no banco de dados local.
+
+Os identificadores interno (`id`) e externo (`external_id`) são armazenados separadamente.
+
+O ambiente Sandbox é destinado a testes e simulações, não representando transações financeiras reais.
+
+### Simulação de status
+
+Para facilitar os testes locais, é possível configurar o status retornado pelo Sandbox através da variável `JUNTOS_SE_FAZ_SIMULATED_STATUS`.
+
+Valores disponíveis:
+
+- `pending`
+- `approved`
+- `declined`
+- `failed`
+
+A simulação é aplicada somente nos ambientes `local` e `testing`.
+
+Para utilizar o comportamento padrão do Sandbox, mantenha a variável vazia.
+
+## 4. Status dos pagamentos
+
+| Status | Descrição |
+|---|---|
+| `pending` | Pagamento pendente |
+| `paid` | Pagamento aprovado |
+| `failed` | Pagamento recusado ou com falha |
+| `cancelled` | Pagamento cancelado |
+| `refunded` | Pagamento reembolsado |
+
+Os status recebidos do gateway são mapeados para os estados internos da aplicação.
+
+## 5. Documentação Swagger
+
+A documentação interativa da API está disponível em:
+
+`http://localhost/api/documentation`
+
+Através dela é possível consultar os endpoints, parâmetros, exemplos de requisição e respostas, além de testar as operações disponíveis.
+
+## 6. Testes automatizados
+
+Os testes foram desenvolvidos utilizando Pest.
+
+As chamadas ao gateway são simuladas nos testes utilizando `Http::fake()`, evitando dependência de serviços externos durante a execução da suíte.
+
+Para executar os testes:
+
+```bash
+./vendor/bin/sail artisan test
+```
+
+## 7. Tratamento de erros
+
+A API utiliza os seguintes códigos HTTP:
+
+| Código | Descrição |
+|---|---|
+| 200 | Requisição realizada com sucesso |
+| 201 | Recurso criado com sucesso |
+| 404 | Recurso não encontrado |
+| 422 | Dados inválidos |
+| 502 | Falha na comunicação com o gateway |
+
+## Autor
+
+Desenvolvido como desafio técnico utilizando Laravel 12 e integração com o gateway Juntos Se Faz.

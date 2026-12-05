@@ -29,11 +29,16 @@ class JuntosSeFazGateway implements PaymentGatewayInterface
 
     public function createPayment(array $data): array
     {
-        $response = $this->client()
-            ->post('/payments', $data);
-
+        $simulationStatus = config('services.juntos_se_faz.simulation_status');
+    
+        if (app()->environment(['local', 'testing']) && $simulationStatus) {
+            $data['status'] = $simulationStatus;
+        }
+    
+        $response = $this->client()->post('/payments', $data);
+    
         $response->throw();
-
+    
         return $response->json();
     }
 
